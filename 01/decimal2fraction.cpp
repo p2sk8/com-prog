@@ -9,20 +9,20 @@ long gcd(long a, long b) {
 }
 
 int main() {
-
-    string a, b, c;
-    double res1, res2;
+    string a, b, c;    
     cin >> a >> b >> c;
-    c.substr(1, c.size()-2);
 
-    res1 = stod(b + c) - stod(b);
-    res2 = (pow(10, c.size()) - 1) * pow(10, b.size());
+    string d1 = "";
+    string d2 = "";
 
-    res1 += stod(a) * res2;
+    for (int i=0; i<c.size(); i++) d1.append("9");
+    for (int i=0; i<b.size(); i++) d2.append("0");
 
-    long d = gcd(res1, res2);
-    cout << res1 << " / " << res2 << "\n";
+    long res2 = stoi(d1 + d2);
+    long res1 = stoi(a) * res2 + stoi(b + c) - stoi(b);
 
+    cout << res1 / gcd(res1, res2) << " / ";
+    cout << res2 / gcd(res1, res2) << "\n";
 
     return 0;
 }
