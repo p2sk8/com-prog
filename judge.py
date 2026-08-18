@@ -19,7 +19,12 @@ name = sys.argv[1]
 
 source = Path(f"{name}.cpp")
 testcase_file = Path("testcases") / f"{name}.txt"
-executable = Path(f"{name}.out").resolve()
+
+# Build directory
+build_dir = Path("build")
+build_dir.mkdir(exist_ok=True)
+
+executable = (build_dir / f"{name}.out").resolve()
 
 
 # Check files

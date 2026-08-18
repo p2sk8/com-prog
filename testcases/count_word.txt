@@ -1,0 +1,47 @@
+Input:
+the
+The word "the" is one of the most common words in English.
+Output:
+2
+
+Input:
+Sadet
+"Phra Sadet" tham "Phra Sadet" wa ja sadet rue mai sadet.
+Output:
+2
+
+Input:
+ABC
+ABC akjdk sadk ABC kjdkasd ABC ajdskjas ABC
+Output:
+4
+
+Input:
+ABC
+ABC akjdk ABC ABC kjdkasd ABC ajdskjas ABC ABC ABC.
+Output:
+7
+
+Input:
+ABC
+ABC akjdk ABC "ABC" kjdkasd ABC ajdskjas ABC ABC ABC ABC "ABC ABC"
+Output:
+10
+
+Input:
+ABC
+ABC aABC AABC ABCABCABC dk abc ABC kjdkasd ABC ajdskjas  ABCABC ABC ABC ABC ABC ABCABC     ABC
+Output:
+8
+
+Input:
+xyz
+((((((xyzxyx XYZ "xyz") XyZ xyz xyz 'xyz' xyz xyz xyz xyz xyz xyz xyz xyz xyz xyzxyz XYZ xxyz xyz xyz xyz xyz xyz...
+Output:
+18
+
+Input:
+ABC
+("ABC aABC AABC ABCAB CABC d ABC k abc ABC" kjdk abc asd 'ABC ajdsABCkjas  ABC' ABC abc ABC ABC ABC ABCABC...ABC
+Output:
+10
