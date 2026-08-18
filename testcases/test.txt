@@ -1,0 +1,17 @@
+Input:
+1 1
+Output:
+2
+
+Input:
+12 12
+Output:
+24
+
+Input:
+5 10
+Output:
+15
+
+Input:
+100 200
