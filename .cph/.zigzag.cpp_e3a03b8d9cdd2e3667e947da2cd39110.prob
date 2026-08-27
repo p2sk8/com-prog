@@ -1,0 +1,1 @@
+{"name":"Local: zigzag","url":"c:\\Users\\Surac\\Desktop\\CEDT\\com-prog\\zigzag.cpp","tests":[{"id":1787835981900,"input":"3\n-10 10\n20 -20\n-30 30\nZig-Zag","output":"-30 30"}],"interactive":false,"memoryLimit":1024,"timeLimit":3000,"srcPath":"c:\\Users\\Surac\\Desktop\\CEDT\\com-prog\\zigzag.cpp","group":"local","local":true}
