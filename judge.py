@@ -73,7 +73,7 @@ print(f"{GREEN}Compilation successful.{RESET}\n")
 # 5 10
 # ---
 # 15
-#
+
 content = testcase_file.read_text()
 blocks = content.split("===")
 
@@ -97,6 +97,11 @@ for block in blocks:
     testcases.append((test_input, expected_output))
 
 
+# Remove trailing spaces from every line
+def remove_trailing_spaces(text):
+    return "\n".join(line.rstrip() for line in text.splitlines())
+
+
 # Counters
 passed = 0
 failed = 0
@@ -117,7 +122,9 @@ for i, (test_input, expected_output) in enumerate(testcases, 1):
         text=True
     )
 
-    actual_output = result.stdout.strip()
+    # Remove trailing spaces from every line
+    actual_output = remove_trailing_spaces(result.stdout.strip())
+    expected_output = remove_trailing_spaces(expected_output)
 
     print("\nOutput:")
     print(actual_output)
