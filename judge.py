@@ -8,17 +8,25 @@ GREEN = "\033[92m"
 RED = "\033[91m"
 YELLOW = "\033[93m"
 CYAN = "\033[96m"
+BLUE = "\033[94m"
 RESET = "\033[0m"
 
 
+# Check arguments
 if len(sys.argv) != 2:
-    print(f"Usage: python3 {sys.argv[0]} <name>")
+    print(f"Usage: python3 {sys.argv[0]} <file.cpp>")
     sys.exit(1)
 
-name = sys.argv[1]
 
-source = Path(f"{name}.cpp")
-testcase_file = Path("testcases") / f"{name}.txt"
+# Source file
+source = Path(sys.argv[1])
+name = source.stem
+
+
+# Check source file
+if not source.exists():
+    print(f"{RED}Error: {source} not found{RESET}")
+    sys.exit(1)
 
 
 # Build directory
@@ -26,16 +34,6 @@ build_dir = Path("build")
 build_dir.mkdir(exist_ok=True)
 
 executable = (build_dir / f"{name}.out").resolve()
-
-
-# Check files
-if not source.exists():
-    print(f"{RED}Error: {source} not found{RESET}")
-    sys.exit(1)
-
-if not testcase_file.exists():
-    print(f"{RED}Error: {testcase_file} not found{RESET}")
-    sys.exit(1)
 
 
 # Compile
@@ -62,10 +60,11 @@ if compile_result.returncode != 0:
 print(f"{GREEN}Compilation successful.{RESET}\n")
 
 
-# Read test cases
+# Read test cases from .cpp
 #
 # Format:
 #
+# /* test
 # 12 12
 # ---
 # 24
@@ -73,9 +72,28 @@ print(f"{GREEN}Compilation successful.{RESET}\n")
 # 5 10
 # ---
 # 15
+# */
 
-content = testcase_file.read_text()
-blocks = content.split("===")
+content = source.read_text()
+
+marker = "/* test"
+
+if marker not in content:
+    print(f"{RED}Error: no '/* test' section found in {source}{RESET}")
+    sys.exit(1)
+
+
+# Get everything after "/* test"
+testcase_content = content.split(marker, 1)[1]
+
+
+# Remove closing */
+if "*/" in testcase_content:
+    testcase_content = testcase_content.split("*/", 1)[0]
+
+
+# Split test cases
+blocks = testcase_content.split("===")
 
 testcases = []
 
@@ -99,7 +117,10 @@ for block in blocks:
 
 # Remove trailing spaces from every line
 def remove_trailing_spaces(text):
-    return "\n".join(line.rstrip() for line in text.splitlines())
+    return "\n".join(
+        line.rstrip()
+        for line in text.splitlines()
+    )
 
 
 # Counters
@@ -110,10 +131,11 @@ failed = 0
 # Run test cases
 for i, (test_input, expected_output) in enumerate(testcases, 1):
 
-    print(f"{CYAN}===== Test case {i} ====={RESET}")
+    print(f"{BLUE}╭──────────── Test case {i} ────────────╮{RESET}")
 
-    print("Input:")
-    print(test_input)
+    # Input
+    print(f"{YELLOW}│ INPUT{RESET}")
+    print(f"{YELLOW}{test_input}{RESET}")
 
     result = subprocess.run(
         [str(executable)],
@@ -122,12 +144,18 @@ for i, (test_input, expected_output) in enumerate(testcases, 1):
         text=True
     )
 
-    # Remove trailing spaces from every line
-    actual_output = remove_trailing_spaces(result.stdout.strip())
-    expected_output = remove_trailing_spaces(expected_output)
+    # Clean output
+    actual_output = remove_trailing_spaces(
+        result.stdout.strip()
+    )
 
-    print("\nOutput:")
-    print(actual_output)
+    expected_output = remove_trailing_spaces(
+        expected_output
+    )
+
+    # Output
+    print(f"\n{CYAN}│ OUTPUT{RESET}")
+    print(f"{CYAN}{actual_output}{RESET}")
 
     # Runtime error
     if result.returncode != 0:
@@ -136,7 +164,7 @@ for i, (test_input, expected_output) in enumerate(testcases, 1):
         print(result.stderr.strip())
 
         failed += 1
-        print()
+        print(f"{BLUE}╰──────────────────────────────────────╯{RESET}\n")
         continue
 
     # Compare output
@@ -147,12 +175,12 @@ for i, (test_input, expected_output) in enumerate(testcases, 1):
     else:
         print(f"\nResult: {RED}FAIL{RESET}")
 
-        print("\nExpected:")
-        print(expected_output)
+        print(f"\n{RED}│ EXPECTED{RESET}")
+        print(f"{RED}{expected_output}{RESET}")
 
         failed += 1
 
-    print()
+    print(f"{BLUE}╰──────────────────────────────────────╯{RESET}\n")
 
 
 # Summary
