@@ -13,8 +13,8 @@ RESET = "\033[0m"
 
 
 # Check arguments
-if len(sys.argv) != 2:
-    print(f"Usage: python3 {sys.argv[0]} <file.cpp>")
+if len(sys.argv) not in (2, 4):
+    print(f"Usage: python3 {sys.argv[0]} <file.cpp> [-t N | A:B]")
     sys.exit(1)
 
 
@@ -27,6 +27,50 @@ name = source.stem
 if not source.exists():
     print(f"{RED}Error: {source} not found{RESET}")
     sys.exit(1)
+
+
+# Test range
+start_test = 0
+end_test = None
+
+if len(sys.argv) == 4:
+
+    if sys.argv[2] != "-t":
+        print(f"{RED}Error: unknown option '{sys.argv[2]}'{RESET}")
+        print(f"Usage: python3 {sys.argv[0]} <file.cpp> [-t N | A:B]")
+        sys.exit(1)
+
+    test_selection = sys.argv[3]
+
+    try:
+        if ":" in test_selection:
+            # Range: A:B
+            parts = test_selection.split(":")
+
+            if len(parts) != 2:
+                raise ValueError
+
+            start_test = int(parts[0])
+            end_test = int(parts[1])
+
+        else:
+            # Single test: N
+            start_test = int(test_selection)
+            end_test = start_test
+
+        if start_test < 0 or end_test < 0:
+            raise ValueError
+
+        if start_test > end_test:
+            raise ValueError
+
+    except ValueError:
+        print(
+            f"{RED}Error: invalid test selection "
+            f"'{test_selection}'{RESET}"
+        )
+        print(f"Expected: -t N or -t A:B")
+        sys.exit(1)
 
 
 # Build directory
@@ -79,7 +123,10 @@ content = source.read_text()
 marker = "/* test"
 
 if marker not in content:
-    print(f"{RED}Error: no '/* test' section found in {source}{RESET}")
+    print(
+        f"{RED}Error: no '/* test' section found in "
+        f"{source}{RESET}"
+    )
     sys.exit(1)
 
 
@@ -106,13 +153,46 @@ for block in blocks:
     parts = block.split("---", 1)
 
     if len(parts) != 2:
-        print(f"{RED}Invalid testcase: missing --- separator{RESET}")
+        print(
+            f"{RED}Invalid testcase: missing --- separator{RESET}"
+        )
         sys.exit(1)
 
     test_input = parts[0].strip()
     expected_output = parts[1].strip()
 
     testcases.append((test_input, expected_output))
+
+
+# Check that test cases exist
+if not testcases:
+    print(f"{RED}Error: no test cases found{RESET}")
+    sys.exit(1)
+
+
+# Default: run all tests
+if end_test is None:
+    end_test = len(testcases) - 1
+
+
+# Validate test range
+if start_test >= len(testcases):
+    print(
+        f"{RED}Error: test case {start_test} does not exist. "
+        f"Available range: 0-{len(testcases) - 1}{RESET}"
+    )
+    sys.exit(1)
+
+if end_test >= len(testcases):
+    print(
+        f"{RED}Error: test case {end_test} does not exist. "
+        f"Available range: 0-{len(testcases) - 1}{RESET}"
+    )
+    sys.exit(1)
+
+
+# Select test cases
+selected_testcases = testcases[start_test:end_test + 1]
 
 
 # Remove trailing spaces from every line
@@ -129,9 +209,15 @@ failed = 0
 
 
 # Run test cases
-for i, (test_input, expected_output) in enumerate(testcases, 1):
+for i, (test_input, expected_output) in enumerate(
+    selected_testcases,
+    start=start_test
+):
 
-    print(f"{BLUE}╭──────────── Test case {i} ────────────╮{RESET}")
+    print(
+        f"{BLUE}╭──────────── Test case {i} "
+        f"────────────╮{RESET}"
+    )
 
     # Input
     print(f"{YELLOW}│ INPUT{RESET}")
@@ -164,7 +250,11 @@ for i, (test_input, expected_output) in enumerate(testcases, 1):
         print(result.stderr.strip())
 
         failed += 1
-        print(f"{BLUE}╰──────────────────────────────────────╯{RESET}\n")
+
+        print(
+            f"{BLUE}╰──────────────────────────────────────╯{RESET}\n"
+        )
+
         continue
 
     # Compare output
@@ -180,14 +270,22 @@ for i, (test_input, expected_output) in enumerate(testcases, 1):
 
         failed += 1
 
-    print(f"{BLUE}╰──────────────────────────────────────╯{RESET}\n")
+    print(
+        f"{BLUE}╰──────────────────────────────────────╯{RESET}\n"
+    )
 
 
 # Summary
 print("==============================")
 print("           SUMMARY")
 print("==============================")
-print(f"Total:       {len(testcases)}")
+
+if start_test == end_test:
+    print(f"Test:        {start_test}")
+else:
+    print(f"Range:       {start_test}:{end_test}")
+
+print(f"Total:       {len(selected_testcases)}")
 print(f"Passed:      {GREEN}{passed}{RESET}")
 print(f"Failed:      {RED}{failed}{RESET}")
 print("==============================")
