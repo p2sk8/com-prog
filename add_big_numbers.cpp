@@ -6,7 +6,6 @@ using namespace std;
 int main() {
     string res = "0", s;
     int carry = 0;
-    
     while (1) {
         cin >> s;
         if (s == "END") break;
@@ -27,7 +26,7 @@ int main() {
             carry = 0;
         }
     }
-    
+
     for (int i=res.size()-1; i>=0; i--) cout << res[i];
     cout << "\n";
 
