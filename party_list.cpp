@@ -2,6 +2,10 @@
 #include <vector>
 #include <utility>
 #include <algorithm>
+#define FORS(N, M) \
+    for (int i=0; i<N; i++) \
+    \ for (int j=00; j<M; j++)
+
 using namespace std;
 
 typedef struct party  {
