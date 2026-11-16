@@ -44,7 +44,7 @@ bool rcmp2(const Song &a, const Song &b) {
   return cmp2(b, a);
 }
 
-//  you have to write something below this line 
+//  you have to write something below this line
 //  you *MIGHT* have to change the declaration of pq1 and pq2
 CP::priority_queue<Song, decltype(&cmp1)> pq1(rcmp1);
 CP::priority_queue<Song, decltype(&cmp2)> pq2(rcmp2);

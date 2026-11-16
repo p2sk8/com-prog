@@ -2,7 +2,7 @@
 #include <utility>
 using namespace std;
 
-template<typename T>
+template<typename T, typename T2>
 T add(T a, T b) {
     return a + b;
 }
