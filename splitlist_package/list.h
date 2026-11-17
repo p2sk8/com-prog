@@ -171,7 +171,37 @@ class list
         std::cout << " (prev = " << it.ptr->prev << ", I'm at " << it.ptr << ", next = " << it.ptr->next << ")" <<  std:: endl;
       }
     }
-    #include "student.h"
+
+void splitList(list<T>& list1, list<T>& list2) {
+    if (empty()) return;
+
+    node* mid = mHeader;
+    int last_half = (mSize - 1) / 2;
+    for (int i=0; i<=last_half; i++) {
+        mid = mid->next;
+    }
+
+    node* oldTail1 = list1.mHeader->prev;
+    oldTail1->next = mHeader->next;
+    mHeader->next->prev = oldTail1;        // <-- fixes A->prev
+    list1.mHeader->prev = mid;
+    node* temp = mid->next;
+    mid->next = list1.mHeader;
+    list1.mSize += last_half + 1;
+
+    if (mSize > 1) {
+        node* oldTail2 = list2.mHeader->prev;
+        oldTail2->next = temp;
+        temp->prev = oldTail2;             // <-- fixes temp->prev
+        list2.mHeader->prev = mHeader->prev;
+        mHeader->prev->next = list2.mHeader;
+        list2.mSize += mSize - (last_half + 1);
+    }
+
+    mHeader->next = mHeader;
+    mHeader->prev = mHeader;
+    mSize = 0;
+}
 };
 
 }
